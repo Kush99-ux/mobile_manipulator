@@ -1,0 +1,19 @@
+# Local build/state files
+**/build/
+**/.pio/
+**/__pycache__/
+*.hex
+*.elf
+*.bin
+*.o
+*.log
+*.aux
+*.out
+*.toc
+.env
+.env.*
+*.pem
+*.key
+secrets.h
+Thumbs.db
+.DS_Store

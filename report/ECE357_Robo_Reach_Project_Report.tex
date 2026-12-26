@@ -1,0 +1,184 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small ECE357 -- Introduction to Robotics}
+\fancyhead[R]{\small Robo-Reach Project Report}
+\fancyfoot[L]{\small Shiv Nadar University}
+\fancyfoot[R]{\small Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\fancypagestyle{firstpage}{
+  \fancyhf{}
+  \fancyfoot[L]{\small Shiv Nadar University}
+  \fancyfoot[R]{\small Page \thepage\ of \pageref{LastPage}}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+}
+
+\titlespacing*{\section}{0pt}{1.1ex plus 0.2ex minus 0.1ex}{0.4ex}
+\titlespacing*{\subsection}{0pt}{0.8ex plus 0.15ex minus 0.1ex}{0.25ex}
+\setlength{\parskip}{0.32em}
+\setlength{\parindent}{0pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\captionsetup{skip=3pt, font=small}
+
+\begin{document}
+\thispagestyle{firstpage}
+
+% Compact First-Page Heading
+\noindent
+\begin{minipage}[t]{0.55\textwidth}
+  \textbf{\large SHIV NADAR UNIVERSITY}\\
+  {\small Department of Electrical Engineering}\\
+  {\small ECE357 -- Introduction to Robotics}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.43\textwidth}
+  \raggedleft
+  \small
+  \textbf{Project contributor:}\\
+  Kush Sahu\\
+  Three-student team project
+\end{minipage}
+
+\vspace{0.5em}
+\begin{center}
+  \rule{\textwidth}{0.8pt}\\[0.35em]
+  {\Large \textbf{ROBO-REACH}}\\[0.2em]
+  {\normalsize \textbf{Bluetooth-Controlled 4WD Mobile Robot with a Four-Joint Pick-and-Place Robotic Arm}}
+  \rule{\textwidth}{0.8pt}
+\end{center}
+\vspace{0.15em}
+
+\section{Project Overview and Objectives}
+Relocating objects in hazardous or cramped spaces is difficult to perform manually. A stationary robotic arm cannot travel to new work zones, while a plain mobile car lacks manipulation capability. \textbf{Robo-Reach} addresses this gap as a low-cost, Bluetooth-controlled mobile manipulation platform formed by mounting a four-joint robotic arm directly onto the upper deck of a four-wheel-drive (4WD) chassis. The main objectives were to: (1) build a 4WD mobile base, (2) mount a gripper-equipped arm onto the chassis, (3) provide four independently controlled arm joints, (4) enable wireless control from an Android phone, and (5) demonstrate mobile driving and lightweight pick-and-place operation. While mechanical integration into one physical robot was completed, the car and arm retained separate electronic control subsystems.
+
+\section{Mechanical Design and Hardware}
+The assembled Robo-Reach platform (Figure~\ref{fig:assembled}) integrates a stacked acrylic 4WD lower chassis with an upper acrylic deck supporting the robotic arm and onboard electronics. Unlike the initial midterm proposal (a three-servo arm with a single controller), the final build implements a four-joint manipulator with independent car and arm controllers.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.60\textwidth]{figures/robo_reach_assembled.jpg}
+  \caption{Assembled Robo-Reach mobile robot showing the 4WD acrylic chassis, electronics deck, and four-joint robotic arm with gripper.}
+  \label{fig:assembled}
+\end{figure}
+
+\textbf{4WD Mobile Base:} Four DC geared motors are mounted on the lower chassis and driven by an L298N dual H-bridge driver. Motors on each side are wired in parallel so left and right pairs operate together. Driving both sides identically produces forward or reverse motion, whereas driving them in opposite directions turns the robot on the spot. This skid-steer arrangement supports forward, reverse, left, right, and stop commands without a separate steering linkage.
+
+\textbf{Mounted Four-Joint Robotic Arm:} Mounted on the upper deck, the arm provides four independently actuated MG90 servo joints: \emph{shoulder} (vertical lift), \emph{elbow} (forward reach), \emph{wrist} (end-effector orientation), and \emph{gripper} (opening and closing on lightweight objects). Transporting the arm on the 4WD base enables mobile pick-and-place operation. Table~\ref{tab:components} summarizes the final hardware stack.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{0.92}
+  \caption{Main hardware components of the final Robo-Reach build.}
+  \label{tab:components}
+  \begin{tabular}{@{}lcl@{}}
+    \toprule
+    Component & Qty & Function \\
+    \midrule
+    Arduino Uno & 2 & Separate control of car and arm \\
+    HC-05 Bluetooth module & 2 & Wireless command reception \\
+    L298N motor driver & 1 & Controls four DC motors (two per channel) \\
+    DC geared motors & 4 & Mobile platform drive \\
+    MG90 servo motors & 4 & Shoulder, elbow, wrist, and gripper \\
+    12 V Li-ion battery & 1 pack & Main portable power source \\
+    LM2596 buck converter & 1 & Regulated 5 V supply \\
+    Acrylic chassis and arm & 1 set & Stacked mobile frame and arm structure \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Electrical Architecture and Power Distribution}
+Robo-Reach uses two independent wireless control paths sharing one mechanical frame and power source (Figure~\ref{fig:arch}). In the \textbf{car path}, an Android Bluetooth Terminal app sends drive characters to the car HC-05 module, which forwards them to the car Arduino Uno to command the L298N and four DC motors. In the \textbf{arm path}, the app communicates with a separate HC-05 and Arduino Uno that drives the four MG90 servos.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/system_architecture.png}
+  \caption{System architecture and power distribution showing independent car and arm control paths on one mechanically integrated platform.}
+  \label{fig:arch}
+\end{figure}
+
+\textbf{Power Distribution:} A 12\,V Li-ion battery pack directly feeds the L298N motor supply and the LM2596 buck converter, which steps the voltage down to a regulated 5\,V rail for the Arduino boards and external servo supply. Powering servos from the external regulated rail prevents excessive startup or stall current from overloading the Arduino 5\,V regulator. All subsystem grounds are tied to a common 0\,V reference, and the 5\,V Arduino TX line to the 3.3\,V HC-05 RXD input uses logic-level protection. Figure~\ref{fig:circuit} and Table~\ref{tab:pins} document the confirmed circuit connections and pin mappings.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/circuit_diagram.jpg}
+  \caption{Circuit connections for (A) the 4WD car subsystem and (B) the four-joint robotic arm subsystem.}
+  \label{fig:circuit}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{0.92}
+  \caption{Confirmed pin assignments for the arm and car Arduino Uno controllers.}
+  \label{tab:pins}
+  \begin{tabular}{@{}ll|ll@{}}
+    \toprule
+    \multicolumn{2}{c|}{\textbf{Arm Controller}} & \multicolumn{2}{c}{\textbf{Car Controller (L298N)}} \\
+    Function & Arduino Pin & Function & Arduino Pin \\
+    \midrule
+    Shoulder servo & D3 & ENA (Left PWM) & D9 \\
+    Elbow servo & D5 & IN1 / IN2 (Left dir.) & D4 / D5 \\
+    Wrist servo & D6 & IN3 / IN4 (Right dir.) & D6 / D7 \\
+    Gripper servo & D8 & ENB (Right PWM) & D10 \\
+    HC-05 TX $\rightarrow$ RX & D10 (SoftwareSerial) & \multicolumn{2}{l}{} \\
+    Arduino TX $\rightarrow$ HC-05 RX & D11 (SoftwareSerial) & \multicolumn{2}{l}{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Software and Control Implementation}
+Both subsystems receive ASCII commands wirelessly from an Android Bluetooth Terminal application via their respective HC-05 modules. On the \textbf{car controller}, decoded commands (\emph{forward}, \emph{reverse}, \emph{left}, \emph{right}, and \emph{stop}) set the L298N direction inputs (IN1--IN4) and PWM enable pins (ENA, ENB) to steer the 4WD base.
+
+On the \textbf{arm controller}, each joint is addressed by a dedicated command identifier and signal pin. The firmware buffers incoming characters until a complete command line is received, ignoring empty line endings and malformed inputs. Each target angle is clamped to the joint's calibrated safe angular window to prevent driving into mechanical hard stops. Rather than jumping directly to a target, the firmware steps each servo in small increments with short delays, smoothing motion and reducing mechanical jerks.
+
+\section{Testing, Results and Engineering Challenges}
+The system was brought up in eight stages: (1) individual servo testing off the arm, (2) servo testing under mechanical arm load, (3) joint-by-joint range calibration, (4) Bluetooth link and baud-rate verification, (5) serial command parsing and validation, (6) L298N motor-drive checks, (7) power-rail verification, and (8) full pick-and-place demonstration. Staged testing isolated wiring, power, firmware, and mechanical faults before integration. During testing, a joint that failed to hold a static angle was investigated and identified as exhibiting continuous-rotation rather than positional servo behaviour, and its motion was tested accordingly. Table~\ref{tab:challenges} summarizes the key challenges and fixes.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{0.92}
+  \caption{Engineering challenges encountered during bring-up and their corrective actions.}
+  \label{tab:challenges}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Challenge & Corrective Action \\
+    \midrule
+    High servo current demand & External regulated 5 V rail and common ground \\
+    Mechanical loading of servos & Tested under arm load and calibrated safe ranges \\
+    Garbage characters over Bluetooth & Verified HC-05 TX/RX wiring and serial baud rate \\
+    Unexpected joint snap to $0^\circ$ & Updated parser to ignore empty line endings \\
+    Jerky servo motion & Applied incremental stepping with short delays \\
+    Controlling four independent joints & Assigned separate signal pins and command IDs \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Final Outcomes:} The 4WD mobile base operated reliably, the four-joint robotic arm was physically mounted on its upper deck to form one combined mobile platform, both subsystems responded to wireless Bluetooth commands, and a lightweight object pick-and-place task was successfully demonstrated.
+
+\section{Limitations and Future Scope}
+Although mechanical integration was completed, electronic control of the car and arm remained independent without a shared central controller. The planned NodeMCU-based integration could not be implemented because the required four-channel bidirectional logic-level converter (BSS138-based, 5\,V to 3.3\,V) was unavailable. Additionally, the gripper and arm are restricted to lightweight objects due to MG90 servo torque, structural stiffness, and power limits. Future improvements will focus on adding the bidirectional level-shifting interface to unify both controllers under a single user interface, implementing stored pick-and-place sequences, adding vision-based object detection, and upgrading mechanical stability and power management.
+
+\section{Conclusion}
+Robo-Reach was developed as a mechanically integrated 4WD mobile manipulation robot carrying a four-joint robotic arm on its upper deck. The final implementation expanded the initial three-servo concept into four independently controlled joints (shoulder, elbow, wrist, and gripper) powered alongside the skid-steer drive from a regulated 12\,V-to-5\,V architecture. Using separate Arduino Uno and HC-05 Bluetooth controllers for the car and arm, the platform achieved reliable wireless operation and a successful lightweight pick-and-place demonstration. While mechanical assembly into a single robot was completed, electronic control remained independent; future integration with a bidirectional logic-level converter and a unified interface will enable coordinated mobile manipulation and semi-automated tasks.
+
+\end{document}
